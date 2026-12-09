@@ -2,7 +2,7 @@
 
 **Lifecycle status:** Planned
 
-**Publication status:** GitHub Issue publication pending connector write access.
+**Publication status:** Published as [GitHub Issue #66](https://github.com/lucasbezerranegot/smart-home-qa-harness/issues/66).
 
 ## Origin and rationale
 
@@ -47,8 +47,10 @@ credentials and device identifiers.
 ## Out of scope
 
 Diagnosing the physical cause; changing humidifier retry or control behavior;
-low-water inference before REQ-HUM-003 is satisfied; choosing quiet hours or
-per-room speaker routing; replacing ntfy operational notifications.
+low-water inference before REQ-HUM-003 is satisfied; implementing quiet hours,
+per-room speaker routing, or channel escalation inside this requirement;
+replacing ntfy operational notifications. Those shared notification policies
+are specified by REQ-NTF-007 and REQ-NTF-008.
 
 ## Traceability
 
@@ -57,4 +59,5 @@ Code: TBD. Tests: TBD. Pull request: TBD.
 ## Dependencies and related requirements
 
 Depends on REQ-OBS-001, REQ-NTF-001, REQ-NTF-002, REQ-NTF-003, and
-REQ-NTF-005. Related to REQ-HUM-003 and REQ-HUM-011.
+REQ-NTF-005. Related to REQ-HUM-003, REQ-HUM-011, REQ-NTF-007, and
+REQ-NTF-008.

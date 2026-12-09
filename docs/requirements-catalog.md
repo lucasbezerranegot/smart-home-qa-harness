@@ -59,7 +59,7 @@ These requirements describe the current uncommitted branch work observed on 2026
 | `REQ-HEAT-009` | Apply configurable nighttime bedroom temperature profiles | Heating | Product idea | [#30](https://github.com/lucasbezerranegot/smart-home-qa-harness/issues/30) |
 | `REQ-HEAT-010` | Integrate installed SwitchBot radiator thermostats | Heating | README roadmap | [#31](https://github.com/lucasbezerranegot/smart-home-qa-harness/issues/31) |
 | `REQ-HEAT-011` | Run guarded scheduled heating control across multiple zones | Heating | Multi-zone rollout | [#46](https://github.com/lucasbezerranegot/smart-home-qa-harness/issues/46) |
-| `REQ-HEAT-012` | Coordinate nighttime airing with children-room heating | Heating | Product idea; [publication-ready draft](requirements/REQ-HEAT-012-night-ventilation-coordination.md) | GitHub publication pending |
+| `REQ-HEAT-012` | Coordinate nighttime airing with children-room heating | Heating | Product idea; [requirement](requirements/REQ-HEAT-012-night-ventilation-coordination.md) | [#71](https://github.com/lucasbezerranegot/smart-home-qa-harness/issues/71) |
 | `REQ-HUM-003` | Detect probable low water from calibrated humidifier power | Humidifier | Branch roadmap | [#32](https://github.com/lucasbezerranegot/smart-home-qa-harness/issues/32) |
 | `REQ-HUM-004` | Control the children-room Levoit humidifier through VeSync | Humidifier | Product requirement | [#41](https://github.com/lucasbezerranegot/smart-home-qa-harness/issues/41) |
 | `REQ-HUM-006` | Provide a common control interface for humidifier providers | Humidifier | Architecture requirement | [#43](https://github.com/lucasbezerranegot/smart-home-qa-harness/issues/43) |
@@ -67,7 +67,11 @@ These requirements describe the current uncommitted branch work observed on 2026
 | `REQ-HUM-010` | Apply a VeSync operating profile from room humidity decisions | Humidifier | Operational mismatch discovered during deployment; lower priority than living-room humidifier and dashboard work | [#56](https://github.com/lucasbezerranegot/smart-home-qa-harness/issues/56) |
 | `REQ-NTF-003` | Announce the affected room names dynamically | Notifications | Branch roadmap | [#33](https://github.com/lucasbezerranegot/smart-home-qa-harness/issues/33) |
 | `REQ-NTF-004` | Recover safely from failed notification delivery | Notifications | README roadmap | [#34](https://github.com/lucasbezerranegot/smart-home-qa-harness/issues/34) |
-| `REQ-NTF-006` | Announce actionable humidifier failures through Alexa | Notifications | Product idea; [publication-ready draft](requirements/REQ-NTF-006-alexa-humidifier-attention.md) | GitHub publication pending |
+| `REQ-NTF-006` | Announce actionable humidifier failures through Alexa | Notifications | Product idea; [requirement](requirements/REQ-NTF-006-alexa-humidifier-attention.md) | [#66](https://github.com/lucasbezerranegot/smart-home-qa-harness/issues/66) |
+| `REQ-NTF-007` | Route Alexa alerts by room and respect quiet hours | Notifications | Product idea; [requirement](requirements/REQ-NTF-007-alexa-quiet-hours-room-routing.md) | [#67](https://github.com/lucasbezerranegot/smart-home-qa-harness/issues/67) |
+| `REQ-NTF-008` | Escalate unresolved Alexa alerts to ntfy | Notifications | Product idea; [requirement](requirements/REQ-NTF-008-escalate-alexa-to-ntfy.md) | [#68](https://github.com/lucasbezerranegot/smart-home-qa-harness/issues/68) |
+| `REQ-NTF-009` | Send a daily summary of non-urgent alerts | Notifications | Product idea; [requirement](requirements/REQ-NTF-009-daily-nonurgent-alert-summary.md) | [#69](https://github.com/lucasbezerranegot/smart-home-qa-harness/issues/69) |
+| `REQ-VNT-008` | Use window sensors as authoritative ventilation state | Ventilation | Future/deferred hardware; [requirement](requirements/REQ-VNT-008-window-sensor-integration.md) | [#70](https://github.com/lucasbezerranegot/smart-home-qa-harness/issues/70) |
 | `REQ-OBS-003` | Provide advanced operational diagnostics | Observability | Incident-driven diagnostics roadmap | [#64](https://github.com/lucasbezerranegot/smart-home-qa-harness/issues/64) |
 | `REQ-UI-001` | Provide a mobile-friendly environmental dashboard | UI | Product requirement | [#38](https://github.com/lucasbezerranegot/smart-home-qa-harness/issues/38) |
 | `REQ-UI-002` | Make the environmental dashboard installable as a Progressive Web App | UI | Product requirement | [#39](https://github.com/lucasbezerranegot/smart-home-qa-harness/issues/39) |
@@ -83,7 +87,7 @@ These requirements describe the current uncommitted branch work observed on 2026
 
 | ID | Requirement | Evidence summary | GitHub Issue |
 |---|---|---|---|
-| `REQ-OBS-004` | Keep the ntfy heartbeat within the shared daily message budget | Ten-minute timer, 20-minute deadline, deterministic heartbeat tests, and documented production diagnosis; [publication-ready draft](requirements/REQ-OBS-004-heartbeat-message-budget.md) | GitHub publication pending |
+| `REQ-OBS-004` | Keep the ntfy heartbeat within the shared daily message budget | Ten-minute timer, 20-minute deadline, deterministic heartbeat tests, and documented production diagnosis; [requirement](requirements/REQ-OBS-004-heartbeat-message-budget.md) | [#65](https://github.com/lucasbezerranegot/smart-home-qa-harness/issues/65) |
 
 ## Withdrawn or superseded
 

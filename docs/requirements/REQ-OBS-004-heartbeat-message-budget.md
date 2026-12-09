@@ -2,7 +2,7 @@
 
 **Lifecycle status:** In progress
 
-**Publication status:** GitHub Issue publication pending connector write access.
+**Publication status:** Published as [GitHub Issue #65](https://github.com/lucasbezerranegot/smart-home-qa-harness/issues/65).
 
 ## Origin and rationale
 

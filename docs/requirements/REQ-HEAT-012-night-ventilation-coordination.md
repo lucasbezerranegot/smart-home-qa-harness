@@ -2,7 +2,7 @@
 
 **Lifecycle status:** Planned
 
-**Publication status:** GitHub Issue publication pending connector write access.
+**Publication status:** Published as [GitHub Issue #71](https://github.com/lucasbezerranegot/smart-home-qa-harness/issues/71).
 
 ## Origin and rationale
 
@@ -63,3 +63,5 @@ Code: TBD. Tests: TBD. Pull request: TBD.
 
 Depends on REQ-VNT-007, REQ-HEAT-001, REQ-HEAT-003, REQ-HEAT-009,
 REQ-HEAT-011, REQ-NTF-001, REQ-NTF-002, and REQ-STATE-001.
+Related to the future, non-blocking REQ-VNT-008 sensor integration and shared
+notification policies REQ-NTF-007 and REQ-NTF-008.
