@@ -291,9 +291,9 @@ Linger keeps the user manager available after logout and at boot; it does not pr
 ### Ntfy Raspberry Pi heartbeat
 
 The heartbeat is a dead-man switch backed by ntfy scheduled delivery. Every
-five minutes, `smart-home-ntfy-heartbeat.timer` replaces one notification with
+ten minutes, `smart-home-ntfy-heartbeat.timer` replaces one notification with
 the stable sequence ID `smart-home-pi-heartbeat` and postpones its delivery by
-15 minutes. If the Pi, Docker, timer, network, or ntfy publishing path stops
+20 minutes. If the Pi, Docker, timer, network, or ntfy publishing path stops
 working, no further replacement arrives and ntfy sends the pending alert. The
 alert therefore does not depend on code continuing to run on the Pi.
 
@@ -302,7 +302,7 @@ Enable the feature only after the existing ntfy connection has been validated:
 ```dotenv
 NTFY_ENABLED=true
 NTFY_HEARTBEAT_ENABLED=true
-NTFY_HEARTBEAT_DELAY_SECONDS=900
+NTFY_HEARTBEAT_DELAY_SECONDS=1200
 NTFY_HEARTBEAT_STATE_FILE=/app/.state/ntfy-heartbeat.json
 # Optional until the dashboard is deployed:
 DASHBOARD_URL=http://smart-home.local/
@@ -344,6 +344,48 @@ Each invocation logs one redacted JSON event. A failed renewal exits non-zero
 and never advances the persisted successful deadline. When the Pi returns
 after a deadline, it emits one recovery notification and renews the next
 scheduled alert.
+
+#### Diagnosing the nightly heartbeat gap
+
+The original schedule renewed the heartbeat every five minutes with a
+15-minute deadline. In production, the timer continued to execute but every
+renewal failed with the retryable `NTFY_HEARTBEAT_HTTP_ERROR` during a repeatable
+nightly window. On 2026-12-09 the first failure was at 01:05 CET, the final
+failure was at 04:15 CET, and renewal recovered at 04:20 CET. The Pi had not
+rebooted, its Ethernet interface remained up, other systemd timers continued
+to run, and no cron, suspend, or nighttime stop rule was configured.
+
+The timing exposed a quota problem rather than a Pi outage. The free ntfy.sh
+tier allows 250 messages per rolling day, while a five-minute heartbeat alone
+publishes 288 messages per day (`24 * 60 / 5`). The first 250 renewals consume
+20 hours and 50 minutes, leaving a gap of about 3 hours and 10 minutes before
+the quota becomes available again. That matches the observed failure window.
+The retryable HTTP classification further narrows the server response to HTTP
+429 or 5xx; the regular daily pattern and quota arithmetic identify HTTP 429
+as the operational cause even though the current redacted log does not retain
+the exact status code.
+
+The ten-minute schedule reduces normal heartbeat traffic to 144 messages per
+day and leaves 106 messages of the free quota for operational failure and
+recovery notifications. The pending alert was moved to 20 minutes so one
+missed execution does not produce a false outage. After deploying this change,
+copy both updated systemd unit files, reload the user manager, restart the
+timer, and update the protected runtime setting:
+
+```bash
+sed -i 's/^NTFY_HEARTBEAT_DELAY_SECONDS=.*/NTFY_HEARTBEAT_DELAY_SECONDS=1200/' .env
+cp deploy/systemd/smart-home-ntfy-heartbeat.{service,timer} \
+  ~/.config/systemd/user/
+systemctl --user daemon-reload
+systemctl --user restart smart-home-ntfy-heartbeat.timer
+systemctl --user start smart-home-ntfy-heartbeat.service
+systemctl --user list-timers smart-home-ntfy-heartbeat.timer
+journalctl --user -u smart-home-ntfy-heartbeat.service -n 20 --no-pager
+```
+
+The advanced diagnostics backlog requirement tracks retaining safe HTTP status
+and rate-limit metadata so a future quota incident can be confirmed directly
+from the journal without exposing the ntfy topic or access token.
 
 ### Controlled release and rollback
 
