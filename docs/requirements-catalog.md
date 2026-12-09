@@ -56,7 +56,6 @@ These requirements describe the current uncommitted branch work observed on 2026
 | `REQ-VNT-006` | Compare indoor and outdoor moisture before recommending humidity ventilation | Ventilation | README roadmap | [#27](https://github.com/lucasbezerranegot/smart-home-qa-harness/issues/27) |
 | `REQ-VNT-007` | Remind residents to close windows after short ventilation | Ventilation | README roadmap | [#28](https://github.com/lucasbezerranegot/smart-home-qa-harness/issues/28) |
 | `REQ-HEAT-008` | Apply a scheduled bathroom comfort-heating profile | Heating | Product idea | [#29](https://github.com/lucasbezerranegot/smart-home-qa-harness/issues/29) |
-| `REQ-HEAT-009` | Apply configurable nighttime bedroom temperature profiles | Heating | Product idea | [#30](https://github.com/lucasbezerranegot/smart-home-qa-harness/issues/30) |
 | `REQ-HEAT-010` | Integrate installed SwitchBot radiator thermostats | Heating | README roadmap | [#31](https://github.com/lucasbezerranegot/smart-home-qa-harness/issues/31) |
 | `REQ-HEAT-011` | Run guarded scheduled heating control across multiple zones | Heating | Multi-zone rollout | [#46](https://github.com/lucasbezerranegot/smart-home-qa-harness/issues/46) |
 | `REQ-HEAT-012` | Coordinate nighttime airing with children-room heating | Heating | Product idea; [requirement](requirements/REQ-HEAT-012-night-ventilation-coordination.md) | [#71](https://github.com/lucasbezerranegot/smart-home-qa-harness/issues/71) |
@@ -88,6 +87,12 @@ These requirements describe the current uncommitted branch work observed on 2026
 | ID | Requirement | Evidence summary | GitHub Issue |
 |---|---|---|---|
 | `REQ-OBS-004` | Keep the ntfy heartbeat within the shared daily message budget | Ten-minute timer, 20-minute deadline, deterministic heartbeat tests, and documented production diagnosis; [requirement](requirements/REQ-OBS-004-heartbeat-message-budget.md) | [#65](https://github.com/lucasbezerranegot/smart-home-qa-harness/issues/65) |
+
+## In progress on `codex/30-zone-temperature-profiles`
+
+| ID | Requirement | Evidence summary | GitHub Issue |
+|---|---|---|---|
+| `REQ-HEAT-009` | Apply configurable daily temperature profiles per heating zone | Local-time transitions, fixed-target fallback, configurable safety floor, operational target logging, unit and BDD boundary tests | [#30](https://github.com/lucasbezerranegot/smart-home-qa-harness/issues/30) |
 
 ## Withdrawn or superseded
 
