@@ -91,14 +91,14 @@ def test_initial_renewal_schedules_one_failure_with_dashboard_link(tmp_path):
         ),
         "priority": 5,
         "tags": ["warning", "house"],
-        "delay": "900s",
+        "delay": "1200s",
         "click": "http://smart-home.local/dashboard",
     }
     assert event == {
         "event": "ntfy_heartbeat",
         "status": "renewed",
         "timestamp": NOW.isoformat(),
-        "deadline": (NOW + timedelta(minutes=15)).isoformat(),
+        "deadline": (NOW + timedelta(minutes=20)).isoformat(),
         "recovery_sent": False,
         "error_code": None,
     }
@@ -106,7 +106,7 @@ def test_initial_renewal_schedules_one_failure_with_dashboard_link(tmp_path):
         "version": 1,
         "paused": False,
         "last_renewed_at": NOW.isoformat(),
-        "deadline_at": (NOW + timedelta(minutes=15)).isoformat(),
+        "deadline_at": (NOW + timedelta(minutes=20)).isoformat(),
         "pending_recovery_since": None,
     }
 
@@ -118,7 +118,7 @@ def test_on_time_renewal_replaces_same_sequence_without_recovery(tmp_path):
     config = _config(tmp_path)
     run_heartbeat(config, now=NOW)
 
-    event = run_heartbeat(config, now=NOW + timedelta(minutes=5))
+    event = run_heartbeat(config, now=NOW + timedelta(minutes=10))
 
     payloads = [json.loads(call.request.body) for call in responses.calls]
     assert [payload["sequence_id"] for payload in payloads] == [
@@ -138,13 +138,16 @@ def test_renewal_at_deadline_sends_one_idempotent_recovery(tmp_path):
     )
     run_heartbeat(config, now=NOW)
 
-    event = run_heartbeat(config, now=NOW + timedelta(minutes=15))
+    event = run_heartbeat(config, now=NOW + timedelta(minutes=20))
 
     recovery = json.loads(responses.calls[2].request.body)
     assert event["recovery_sent"] is True
     assert recovery == {
         "topic": "private-home-alerts",
-        "sequence_id": f"{HEARTBEAT_SEQUENCE_ID}-recovery-1794824100",
+        "sequence_id": (
+            f"{HEARTBEAT_SEQUENCE_ID}-recovery-"
+            f"{int((NOW + timedelta(minutes=20)).timestamp())}"
+        ),
         "title": "Recuperação: heartbeat do Raspberry Pi",
         "message": (
             "O Raspberry Pi voltou a renovar o heartbeat.\n"
@@ -159,7 +162,7 @@ def test_renewal_at_deadline_sends_one_idempotent_recovery(tmp_path):
     responses.add(responses.POST, "https://ntfy.sh/", status=200)
     next_event = run_heartbeat(
         config,
-        now=NOW + timedelta(minutes=20),
+        now=NOW + timedelta(minutes=30),
     )
     assert next_event["recovery_sent"] is False
 
@@ -173,15 +176,15 @@ def test_failed_recovery_is_retried_with_same_sequence_id(tmp_path):
     run_heartbeat(config, now=NOW)
 
     with pytest.raises(NtfyHeartbeatError):
-        run_heartbeat(config, now=NOW + timedelta(minutes=16))
+        run_heartbeat(config, now=NOW + timedelta(minutes=21))
 
     assert _stored_state(config)["pending_recovery_since"] == (
-        NOW + timedelta(minutes=15)
+        NOW + timedelta(minutes=20)
     ).isoformat()
 
     responses.add(responses.POST, "https://ntfy.sh/", status=200)
     responses.add(responses.POST, "https://ntfy.sh/", status=200)
-    event = run_heartbeat(config, now=NOW + timedelta(minutes=20))
+    event = run_heartbeat(config, now=NOW + timedelta(minutes=30))
     failed_payload = json.loads(responses.calls[2].request.body)
     retried_payload = json.loads(responses.calls[4].request.body)
     assert event["recovery_sent"] is True
@@ -196,12 +199,12 @@ def test_failed_renewal_does_not_advance_persisted_deadline(tmp_path):
     run_heartbeat(config, now=NOW)
 
     with pytest.raises(NtfyHeartbeatError) as captured:
-        run_heartbeat(config, now=NOW + timedelta(minutes=5))
+        run_heartbeat(config, now=NOW + timedelta(minutes=10))
 
     assert captured.value.code == "NTFY_HEARTBEAT_HTTP_ERROR"
     assert captured.value.retryable is True
     assert _stored_state(config)["deadline_at"] == (
-        NOW + timedelta(minutes=15)
+        NOW + timedelta(minutes=20)
     ).isoformat()
 
 

@@ -22,7 +22,7 @@ from smart_home_qa_harness.ntfy_notifier import (
 
 
 HEARTBEAT_SEQUENCE_ID = "smart-home-pi-heartbeat"
-DEFAULT_HEARTBEAT_DELAY_SECONDS = 900
+DEFAULT_HEARTBEAT_DELAY_SECONDS = 1200
 DEFAULT_HEARTBEAT_STATE_FILE = "/app/.state/ntfy-heartbeat.json"
 _MAXIMUM_DELAY_SECONDS = 3 * 24 * 60 * 60
 _TOPIC_PATTERN = re.compile(r"[-_A-Za-z0-9]{1,64}")
