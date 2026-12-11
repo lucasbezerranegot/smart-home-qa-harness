@@ -15,7 +15,7 @@ from smart_home_qa_harness.inside_environment_client import (
     get_switchbot_indoor_environment,
 )
 from smart_home_qa_harness.weather_client import get_current_weather
-from smart_home_qa_harness.webhook_notifier import send_window_action
+from smart_home_qa_harness.webhook_notifier import send_window_announcement
 
 
 config = load_application_config(os.environ)
@@ -101,11 +101,10 @@ if confirmation != expected_confirmation:
     print("Trigger cancelled.")
     raise SystemExit(0)
 
-send_window_action(
+send_window_announcement(
     api_token=config.voice_monkey_api_token,
     action=action,
-    open_device_id=config.voice_monkey_open_device_id,
-    close_device_id=config.voice_monkey_close_device_id,
+    speaker_device_id=config.voice_monkey_speaker_device_id,
 )
 
-print("Voice Monkey trigger sent successfully.")
+print("Voice Monkey announcement sent successfully.")

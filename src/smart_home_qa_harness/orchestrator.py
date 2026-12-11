@@ -15,7 +15,7 @@ from smart_home_qa_harness.weather_client import (
 )
 from smart_home_qa_harness.webhook_notifier import (
     WebhookError,
-    send_window_action,
+    send_window_announcement,
 )
 
 @dataclass(frozen=True)
@@ -33,8 +33,7 @@ def run_environment_control(
     current_time: time,
     reserve_notification: Callable[[str], bool],
     api_token: str,
-    open_device_id: str,
-    close_device_id: str,
+    speaker_device_id: str,
 ) -> OrchestrationResult:
     try:
         weather = get_current_weather(
@@ -85,11 +84,10 @@ def run_environment_control(
     webhook_sent = False
     if action is not WindowAction.NO_ACTION:
         try:
-            send_window_action(
+            send_window_announcement(
                 api_token=api_token,
                 action=action,
-                open_device_id=open_device_id,
-                close_device_id=close_device_id,
+                speaker_device_id=speaker_device_id,
             )
         except WebhookError as error:
             return OrchestrationResult(

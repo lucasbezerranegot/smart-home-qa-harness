@@ -4,20 +4,21 @@
 
 A containerized Python 3.12 application that recommends window actions from outdoor and indoor environmental data. The project is designed as a QA automation portfolio: deterministic business rules, isolated HTTP clients, mocked external services, structured failures, branch coverage, and an automated CI quality gate.
 
-The current MVP reads outdoor temperature and today's forecast maximum from Open-Meteo, indoor temperature and humidity from a SwitchBot Meter, evaluates warm-day or humidity-based ventilation rules, and can trigger Alexa routines through Voice Monkey. A Linux systemd user timer runs a short-lived Docker container every 30 minutes during the morning and evening periods.
+The current MVP reads outdoor temperature and today's forecast maximum from Open-Meteo, indoor temperature and humidity from a SwitchBot Meter, evaluates warm-day or humidity-based ventilation rules, and can send dynamic Alexa announcements through Voice Monkey. A Linux systemd user timer runs a short-lived Docker container every 30 minutes during the morning and evening periods.
 
 ## Architecture
 
 ![Architecture diagram for Smart Home QA Harness](docs/assets/smart-home-qa-architecture.png)
 
-The application runs in Docker and combines Open-Meteo outdoor data with indoor temperature and humidity from a SwitchBot Meter. API clients feed a deterministic decision engine protected by fail-safe guards; valid decisions can trigger Voice Monkey, Alexa routines, and mobile notifications. The QA suite covers mocked HTTP behavior, error paths, CI checks, and a real smoke test.
+The application runs in Docker and combines Open-Meteo outdoor data with indoor temperature and humidity from a SwitchBot Meter. API clients feed a deterministic decision engine protected by fail-safe guards; valid decisions can produce Voice Monkey Alexa announcements and mobile notifications. The QA suite covers mocked HTTP behavior, error paths, CI checks, and a real smoke test.
 
 The diagram shows the core data flow. The deployment adds a systemd timer and host-mounted persistent notification state:
 
 ```text
 systemd user timer → Docker → Open-Meteo + SwitchBot → decision engine
                                                        ↓
-                             host JSON reservation → Voice Monkey → Alexa + phone
+                             host JSON reservation → Voice Monkey `/announce` → Alexa
+                                                   ↘ ntfy → phone
 ```
 
 GitHub Actions runs QA only; it is not the production scheduler. AWS/Lambda/DynamoDB experimental adapters were removed to keep the published implementation aligned with the actual deployment. The current deployment is self-hosted, not serverless, and requires the PC, Docker daemon, and internet connection to be available.
@@ -166,6 +167,38 @@ Leave `NTFY_ENABLED=false` until the protected topic, token, and phone
 subscription have all been verified. Enabling with incomplete or invalid
 configuration fails the notification attempt safely with
 `NTFY_CONFIGURATION_INVALID`.
+
+### Alexa announcements through Voice Monkey
+
+Resident-facing speech uses the Voice Monkey v3 `/announce` endpoint. One
+Speaker ID replaces the former action-specific Routine Trigger IDs, while the
+announcement text is selected locally. Create or select a Voice Monkey Speaker
+for the desired Echo or Alexa speaker group and configure:
+
+```text
+VOICE_MONKEY_API_TOKEN=<private-token>
+VOICE_MONKEY_SPEAKER_DEVICE_ID=<speaker-id>
+VOICE_MONKEY_OPERATIONAL_ALERTS_ENABLED=false
+```
+
+The Speaker ID is not interchangeable with the old open/close Monkey trigger
+IDs. Window recommendations use the shared Speaker automatically. Set
+`VOICE_MONKEY_OPERATIONAL_ALERTS_ENABLED=true` only after that path has been
+validated to enable humidifier alerts.
+
+A humidifier announcement is eligible only when its existing operational-alert
+state first reaches the persistent-failure threshold. It asks residents to
+check the humidifier and names the room. Ongoing failures and recovery events
+remain silent on Alexa; ntfy delivery stays independent. Voice delivery errors
+are contained and represented by a stable redacted code, so they cannot stop
+the room-control cycle.
+
+The Voice Monkey Free plan currently includes 200 sends per month, and every
+Speaker request counts. The existing reservation state suppresses repeated
+window announcements, while the operational-alert state emits at most one
+humidifier announcement per persistent-failure lifecycle. Prefer a single
+multi-room Alexa speaker group when the same message should reach several
+Echos, and review provider usage before enabling more categories.
 
 Useful journal queries:
 
@@ -630,9 +663,9 @@ protected runtime environment before investigating a failure.
 
 ## End-to-end Alexa smoke test
 
-The end-to-end script reads current Open-Meteo data and the real SwitchBot Meter, runs the decision engine, and can continue through Voice Monkey to an Alexa routine and phone notification.
+The end-to-end script reads current Open-Meteo data and the real SwitchBot Meter, runs the decision engine, and can continue through Voice Monkey to a dynamic Alexa announcement.
 
-Its default mode is safe: it prints the real measurements and decision but does not enable a webhook trigger.
+Its default mode is safe: it prints the real measurements and decision but does not enable an announcement.
 
 ```bash
 docker run --rm \
@@ -643,7 +676,7 @@ docker run --rm \
   sh -c "pip install -q -e . && python scripts/smoke_test_end_to_end.py"
 ```
 
-The trigger path requires two explicit controls: `ALLOW_REAL_ALEXA_TRIGGER=true` and an interactive action-specific confirmation. A forced action is available only for connectivity testing outside the normal morning/evening decision periods:
+The live path requires two explicit controls: `ALLOW_REAL_ALEXA_TRIGGER=true` and an interactive action-specific confirmation. A forced action is available only for connectivity testing outside the normal morning/evening decision periods:
 
 ```bash
 docker run --rm -it \
@@ -658,7 +691,7 @@ docker run --rm -it \
 
 The script then requires the operator to type the exact confirmation, for example `TRIGGER OPEN_WINDOWS`. Forced smoke actions do not modify or bypass the production decision engine; the override exists only in this manual script and is clearly reported in its output.
 
-The complete path has been manually verified against real hardware and services: Open-Meteo → SwitchBot Meter → decision engine → Voice Monkey → Alexa voice announcement and phone push notification. Real readings, credentials, and device identifiers are intentionally not stored in the repository.
+The previous trigger path was manually verified against real hardware and services. The new `/announce` path remains opt-in and must be revalidated with the configured Speaker before production activation. Real readings, credentials, and device identifiers are intentionally not stored in the repository.
 
 ## Project structure
 
