@@ -28,8 +28,7 @@ class ApplicationConfig:
     switchbot_secret: str
     switchbot_device_id: str
     voice_monkey_api_token: str
-    voice_monkey_open_device_id: str
-    voice_monkey_close_device_id: str
+    voice_monkey_speaker_device_id: str
 
 class ConfigurationError(Exception):
     """Stable configuration failure that callers can report without crashing."""
@@ -59,8 +58,9 @@ def load_application_config(
             switchbot_secret=environ["SWITCHBOT_SECRET"],
             switchbot_device_id=environ["SWITCHBOT_DEVICE_ID"],
             voice_monkey_api_token=environ["VOICE_MONKEY_API_TOKEN"],
-            voice_monkey_open_device_id=environ["VOICE_MONKEY_OPEN_DEVICE_ID"],
-            voice_monkey_close_device_id=environ["VOICE_MONKEY_CLOSE_DEVICE_ID"],
+            voice_monkey_speaker_device_id=environ[
+                "VOICE_MONKEY_SPEAKER_DEVICE_ID"
+            ],
         )
     except KeyError as error:
         # KeyError stores the missing environment-variable name in args[0].
@@ -111,6 +111,5 @@ def run_application(
         current_time=current_datetime.time().replace(tzinfo=None),
         reserve_notification=reserve_notification,
         api_token=config.voice_monkey_api_token,
-        open_device_id=config.voice_monkey_open_device_id,
-        close_device_id=config.voice_monkey_close_device_id,
+        speaker_device_id=config.voice_monkey_speaker_device_id,
     )

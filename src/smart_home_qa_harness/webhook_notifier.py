@@ -1,10 +1,16 @@
+"""Voice Monkey v3 announcements for resident-facing Alexa speech."""
+
+from dataclasses import dataclass
+
 import requests
 
 from smart_home_qa_harness.decision_engine import WindowAction
 
 
 WEBHOOK_TIMEOUT_SECONDS = 3
-VOICE_MONKEY_TRIGGER_URL = "https://api-v3.voicemonkey.io/trigger"
+VOICE_MONKEY_ANNOUNCE_URL = "https://api-v3.voicemonkey.io/announce"
+DEFAULT_ANNOUNCEMENT_LANGUAGE = "pt-BR"
+
 
 class WebhookError(Exception):
     def __init__(self, code: str, message: str, retryable: bool):
@@ -14,71 +20,98 @@ class WebhookError(Exception):
         self.retryable = retryable
 
 
-def send_window_action(
-    api_token: str,
-    action: WindowAction,
-    open_device_id: str,
-    close_device_id: str,
-) -> None:
+@dataclass(frozen=True)
+class VoiceAnnouncement:
+    """Validated speech routed to one Voice Monkey Speaker."""
 
-    if not isinstance(action, WindowAction):
-        raise WebhookError(
-            code="INVALID_WEBHOOK_INPUT",
-            message="Action is invalid or not a WindowAction",
-            retryable=False
-        )
+    speaker_device_id: str
+    speech: str
+    language: str = DEFAULT_ANNOUNCEMENT_LANGUAGE
 
-    if action is WindowAction.NO_ACTION:
-        return
 
-    if action is WindowAction.OPEN_WINDOWS:
-        selected_device_id = open_device_id
-    else:
-        selected_device_id = close_device_id
+def send_announcement(api_token: str, announcement: VoiceAnnouncement) -> None:
+    """Send one dynamic announcement through Voice Monkey v3."""
 
-    if not isinstance(api_token, str) or not api_token.strip():
-        raise WebhookError(
-            code="INVALID_WEBHOOK_INPUT",
-            message="API token is invalid or empty",
-            retryable=False
-        )
-
-    if not isinstance(selected_device_id, str) or not selected_device_id.strip():
-        raise WebhookError(
-                code="INVALID_WEBHOOK_INPUT",
-                message="Selected device ID is invalid or empty",
-                retryable=False
-        )
-
-    payload = {
-        "token": api_token,
-        "device": selected_device_id,
-    }
+    _validate_nonempty(api_token, "API token")
+    if not isinstance(announcement, VoiceAnnouncement):
+        raise _invalid("Announcement is invalid")
+    _validate_nonempty(announcement.speaker_device_id, "Speaker device ID")
+    _validate_nonempty(announcement.speech, "Speech")
+    _validate_nonempty(announcement.language, "Language")
 
     try:
         response = requests.post(
-            VOICE_MONKEY_TRIGGER_URL,
-            json=payload,
+            VOICE_MONKEY_ANNOUNCE_URL,
+            json={
+                "token": api_token,
+                "device": announcement.speaker_device_id,
+                "speech": announcement.speech,
+                "language": announcement.language,
+            },
             timeout=WEBHOOK_TIMEOUT_SECONDS,
         )
         response.raise_for_status()
     except requests.exceptions.Timeout as error:
         raise WebhookError(
-            code="WEBHOOK_TIMEOUT",
-            message="Webhook took too long to respond",
-            retryable=True,
+            "VOICE_MONKEY_TIMEOUT",
+            "Voice Monkey took too long to respond",
+            True,
         ) from error
-
+    except requests.exceptions.ConnectionError as error:
+        raise WebhookError(
+            "VOICE_MONKEY_CONNECTION_ERROR",
+            "Voice Monkey connection failed",
+            True,
+        ) from error
     except requests.exceptions.HTTPError as error:
-        if error.response.status_code >= 500 or error.response.status_code == 429:
-            raise WebhookError(
-                code="WEBHOOK_HTTP_ERROR",
-                message=f"Webhook returned an HTTP error: {error.response.status_code}",
-                retryable=True,
-            ) from error
+        status_code = error.response.status_code
+        provider_error = _provider_error(error.response)
+        if status_code == 429 and provider_error == "MONTHLY_QUOTA_EXCEEDED":
+            code, retryable = "VOICE_MONKEY_MONTHLY_QUOTA_EXCEEDED", False
+        elif status_code == 429:
+            code, retryable = "VOICE_MONKEY_THROTTLED", True
         else:
-            raise WebhookError(
-                code="WEBHOOK_HTTP_ERROR",
-                message=f"Webhook returned an HTTP error: {error.response.status_code}",
-                retryable=False,
-            ) from error
+            code, retryable = "VOICE_MONKEY_HTTP_ERROR", status_code >= 500
+        raise WebhookError(code, "Voice Monkey delivery failed", retryable) from error
+
+
+def send_window_announcement(
+    api_token: str,
+    action: WindowAction,
+    speaker_device_id: str,
+) -> None:
+    """Translate the existing window decision into Portuguese speech."""
+
+    if not isinstance(action, WindowAction):
+        raise _invalid("Action is invalid or not a WindowAction")
+    if action is WindowAction.NO_ACTION:
+        return
+
+    speech = {
+        WindowAction.OPEN_WINDOWS: "Abra as janelas para ventilar a casa.",
+        WindowAction.CLOSE_WINDOWS: (
+            "Feche as janelas para manter a temperatura confortável."
+        ),
+    }[action]
+    send_announcement(
+        api_token,
+        VoiceAnnouncement(speaker_device_id=speaker_device_id, speech=speech),
+    )
+
+
+def _validate_nonempty(value: object, label: str) -> None:
+    if not isinstance(value, str) or not value.strip():
+        raise _invalid(f"{label} is invalid or empty")
+
+
+def _invalid(message: str) -> WebhookError:
+    return WebhookError("INVALID_WEBHOOK_INPUT", message, False)
+
+
+def _provider_error(response: requests.Response) -> str | None:
+    try:
+        body = response.json()
+    except ValueError:
+        return None
+    value = body.get("error") if isinstance(body, dict) else None
+    return value if isinstance(value, str) else None
