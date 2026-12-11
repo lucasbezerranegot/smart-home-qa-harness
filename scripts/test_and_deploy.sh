@@ -40,9 +40,20 @@ short_commit="$(git rev-parse --short=12 HEAD)"
 
 log "Commit selecionado: $short_commit"
 
-# Run tests
-log "Executando testes"
+run_tests() {
+    log "Executando testes"
+    pytest \
+        --cov=smart_home_qa_harness \
+        --cov-report=term-missing
+}
 
-pytest \
-    --cov=smart_home_qa_harness \
-    --cov-report=term-missing
+deploy() {
+    log "Deploy ainda não implementado"
+}
+
+main() {
+    run_tests
+    deploy
+}
+
+main "$@"
