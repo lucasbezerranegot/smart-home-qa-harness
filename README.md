@@ -391,13 +391,68 @@ from the journal without exposing the ntfy topic or access token.
 
 Develop on a feature branch, run the full quality gate, and merge the reviewed change into `main`. Build releases from the clean, tested main commit using a commit-specific image tag. Validate the candidate before changing `runtime`.
 
+`scripts/test_and_deploy.example.sh` is the portfolio-safe reference for this
+release flow. It contains no private network address or credentials. Create an
+ignored local wrapper or copy named `scripts/test_and_deploy.sh`, then configure
+the target through `DEPLOY_HOST` and `DEPLOY_DIR`. For example:
+
 ```bash
-# Run only as an intentional deployment after candidate validation.
+cp scripts/test_and_deploy.example.sh scripts/test_and_deploy.sh
+chmod +x scripts/test_and_deploy.sh
+DEPLOY_HOST=pi@raspberrypi.local ./scripts/test_and_deploy.sh --dry-run
+```
+
+The local `scripts/test_and_deploy.sh` is ignored by Git so deployment-specific
+defaults can remain private. Rehearse the quality gate and read-only remote
+inspection without changing the Pi:
+
+```bash
+./scripts/test_and_deploy.sh --dry-run
+```
+
+An intentional deployment must run from a clean checkout whose `HEAD` is the
+latest commit of `origin/main`:
+
+```bash
+git switch main
+git pull --ff-only origin main
+./scripts/test_and_deploy.sh
+```
+
+The script runs the Python 3.12 quality gate locally, refuses a dirty local or
+remote worktree, updates the Pi with a fast-forward-only merge, and builds an
+image tagged with the 12-character commit SHA. It verifies the image revision
+label and imports the installed application without loading `.env` or running
+the control entry point. Only after those checks pass does it preserve the
+previous `runtime` image as `rollback` and promote the tested image to both
+`candidate` and `runtime`.
+
+The dry-run may be used while developing the script and therefore reports,
+rather than rejects, local changes. It never fetches or merges on the Pi,
+builds an image there, or changes Docker tags. A real deployment rejects local
+changes and requires the exact latest `origin/main` commit.
+
+```bash
+# Manual rollback after a failed production observation.
+docker tag smart-home-qa-harness:runtime smart-home-qa-harness:failed
+docker tag smart-home-qa-harness:rollback smart-home-qa-harness:runtime
+```
+
+The next timer execution uses the promoted or restored image. Switching
+branches or editing source files does not change an already built image. To
+inspect the revision currently promoted on the Pi:
+
+```bash
+docker image inspect smart-home-qa-harness:runtime \
+  --format '{{ index .Config.Labels "org.opencontainers.image.revision" }}'
+```
+
+The equivalent manual promotion remains:
+
+```bash
 docker tag smart-home-qa-harness:runtime smart-home-qa-harness:rollback
 docker tag smart-home-qa-harness:candidate smart-home-qa-harness:runtime
 ```
-
-The next timer execution uses the promoted image. Switching branches or editing source files does not change an already built image. To roll back, retag `smart-home-qa-harness:rollback` as `smart-home-qa-harness:runtime`. Local tests never overwrite `runtime`.
 
 ## Run the quality gate locally
 
