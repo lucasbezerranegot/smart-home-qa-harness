@@ -2,7 +2,7 @@
 
 set -Eeuo pipefail
 
-deploy_host="${DEPLOY_HOST:-pi@192.168.11.167}"
+deploy_host="${DEPLOY_HOST:-pi@192.168.11.211}"
 deploy_dir="${DEPLOY_DIR:-/home/pi/projects/smart-home-qa-harness}"
 
 log() {
