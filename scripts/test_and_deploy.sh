@@ -2,9 +2,9 @@
 
 set -Eeuo pipefail
 
-echo "Iniciando teste e deploy"
+deploy_host="${DEPLOY_HOST:-pi@192.168.11.167}"
+deploy_dir="${DEPLOY_DIR:-/home/pi/projects/smart-home-qa-harness}"
 
-# Auxiliary functions
 log() {
     printf '\n==> %s\n' "$*"
 }
@@ -18,42 +18,86 @@ command_exists() {
     command -v "$1" >/dev/null 2>&1
 }
 
-# Check for required commands
-log "Verificando Docker"
+check_requirements() {
+    log "Verificando ferramentas necessárias"
 
-if ! command_exists docker; then
-    fail "Docker não está instalado"
-fi
+    command_exists git ||
+        fail "Git não está instalado"
 
-# Check repo root
-repo_root="$(git rev-parse --show-toplevel)"
-cd "$repo_root"
+    command_exists docker ||
+        fail "Docker não está instalado"
 
-# Check for uncommitted changes
-if [[ -n "$(git status --porcelain)" ]]; then
-    fail "Existem alterações não commitadas"
-fi
-
-# Get current commit
-commit="$(git rev-parse HEAD)"
-short_commit="$(git rev-parse --short=12 HEAD)"
-
-log "Commit selecionado: $short_commit"
-
-run_tests() {
-    log "Executando testes"
-    pytest \
-        --cov=smart_home_qa_harness \
-        --cov-report=term-missing
+    command_exists ssh ||
+        fail "SSH não está instalado"
 }
 
-deploy() {
-    log "Deploy ainda não implementado"
+check_repository() {
+    log "Verificando repositório local"
+
+    repo_root="$(git rev-parse --show-toplevel 2>/dev/null)" ||
+        fail "Execute o script dentro do repositório"
+
+    cd "$repo_root"
+
+    if [[ -n "$(git status --porcelain)" ]]; then
+        fail "Existem alterações locais não commitadas"
+    fi
+
+    commit="$(git rev-parse HEAD)"
+    short_commit="$(git rev-parse --short=12 HEAD)"
+
+    log "Commit local: $short_commit"
+}
+
+run_tests() {
+    log "Executando testes no Python 3.12 com Docker"
+
+    docker run --rm \
+        --user "$(id -u):$(id -g)" \
+        --env HOME=/tmp \
+        --volume "$repo_root:/app" \
+        --workdir /app \
+        python:3.12-slim \
+        sh -c '
+            python -m venv /tmp/qa-venv &&
+            /tmp/qa-venv/bin/python -m pip install -q -r requirements-dev.txt &&
+            /tmp/qa-venv/bin/python -m pytest \
+                --cov=smart_home_qa_harness \
+                --cov-report=term-missing
+        '
+}
+
+inspect_remote() {
+    log "Consultando $deploy_host"
+
+    remote_commit="$(
+        ssh "$deploy_host" \
+            "cd '$deploy_dir' && git rev-parse HEAD"
+    )" || fail "Não foi possível consultar o servidor"
+
+    log "Commit no servidor: ${remote_commit:0:12}"
+
+    if [[ "$remote_commit" == "$commit" ]]; then
+        log "O servidor já está no commit local"
+    else
+        log "O servidor está em um commit diferente"
+        printf 'Local:    %s\n' "$commit"
+        printf 'Servidor: %s\n' "$remote_commit"
+    fi
+}
+
+confirm_commit_main() {
+    git fetch origin main
+    git merge-base --is-ancestor "$commit" origin/main
 }
 
 main() {
+    check_requirements
+    check_repository
     run_tests
-    deploy
+    inspect_remote
+
+    log "Verificação concluída; nenhuma alteração remota foi realizada"
 }
 
 main "$@"
