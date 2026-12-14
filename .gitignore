@@ -10,6 +10,7 @@ htmlcov/
 .aws-sam/
 .state/
 .env
+scripts/test_and_deploy.sh
 .env.*
 !.env.example
 docs/raspberry-pi-2b-deployment-plan.md

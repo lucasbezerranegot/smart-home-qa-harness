@@ -391,10 +391,19 @@ from the journal without exposing the ntfy topic or access token.
 
 Develop on a feature branch, run the full quality gate, and merge the reviewed change into `main`. Build releases from the clean, tested main commit using a commit-specific image tag. Validate the candidate before changing `runtime`.
 
-`scripts/test_and_deploy.sh` automates this release flow for the Raspberry Pi.
-Its defaults target `pi@192.168.11.211` and
-`/home/pi/projects/smart-home-qa-harness`; override them with `DEPLOY_HOST`
-and `DEPLOY_DIR` when needed. Rehearse the quality gate and read-only remote
+`scripts/test_and_deploy.example.sh` is the portfolio-safe reference for this
+release flow. It contains no private network address or credentials. Create an
+ignored local wrapper or copy named `scripts/test_and_deploy.sh`, then configure
+the target through `DEPLOY_HOST` and `DEPLOY_DIR`. For example:
+
+```bash
+cp scripts/test_and_deploy.example.sh scripts/test_and_deploy.sh
+chmod +x scripts/test_and_deploy.sh
+DEPLOY_HOST=pi@raspberrypi.local ./scripts/test_and_deploy.sh --dry-run
+```
+
+The local `scripts/test_and_deploy.sh` is ignored by Git so deployment-specific
+defaults can remain private. Rehearse the quality gate and read-only remote
 inspection without changing the Pi:
 
 ```bash
