@@ -30,8 +30,7 @@ VALID_ENVIRON = {
     "SWITCHBOT_SECRET": "fake-switchbot-secret",
     "SWITCHBOT_DEVICE_ID": "AABBCCDDEEFF",
     "VOICE_MONKEY_API_TOKEN": "fake-voice-monkey-token",
-    "VOICE_MONKEY_OPEN_DEVICE_ID": "fake-open-device",
-    "VOICE_MONKEY_CLOSE_DEVICE_ID": "fake-close-device",
+    "VOICE_MONKEY_SPEAKER_DEVICE_ID": "fake-speaker-device",
 }
 
 def test_load_application_config_returns_valid_config():
@@ -46,8 +45,7 @@ def test_load_application_config_returns_valid_config():
         switchbot_secret="fake-switchbot-secret",
         switchbot_device_id="AABBCCDDEEFF",
         voice_monkey_api_token="fake-voice-monkey-token",
-        voice_monkey_open_device_id="fake-open-device",
-        voice_monkey_close_device_id="fake-close-device",
+        voice_monkey_speaker_device_id="fake-speaker-device",
     )
 
 @pytest.mark.parametrize(
@@ -137,8 +135,7 @@ def test_run_application_connects_switchbot_to_orchestrator(
     assert call_arguments["current_time"].hour == 20
     assert call_arguments["reserve_notification"] is reserve_notification
     assert call_arguments["api_token"] == "fake-voice-monkey-token"
-    assert call_arguments["open_device_id"] == "fake-open-device"
-    assert call_arguments["close_device_id"] == "fake-close-device"
+    assert call_arguments["speaker_device_id"] == "fake-speaker-device"
 
     # run_environment_control is mocked, so invoke the supplied provider here
     # to verify the second half of the wiring into the SwitchBot client.

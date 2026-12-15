@@ -12,7 +12,7 @@ from smart_home_qa_harness.inside_environment_client import IndoorEnvironmentDat
 from smart_home_qa_harness.notification_store import FileNotificationStore
 from smart_home_qa_harness.orchestrator import run_environment_control
 from smart_home_qa_harness.weather_client import BASE_URL
-from smart_home_qa_harness.webhook_notifier import VOICE_MONKEY_TRIGGER_URL
+from smart_home_qa_harness.webhook_notifier import VOICE_MONKEY_ANNOUNCE_URL
 
 
 def register_weather(outside, daily_max):
@@ -44,8 +44,7 @@ def control_arguments(state_path, inside, humidity):
         "current_date": date(2026, 9, 13),
         "reserve_notification": FileNotificationStore(state_path).reserve,
         "api_token": "fake-token",
-        "open_device_id": "fake-open-device",
-        "close_device_id": "fake-close-device",
+        "speaker_device_id": "fake-speaker-device",
     }
 
 
@@ -70,7 +69,7 @@ def test_real_rules_reach_expected_webhook_and_state(
     # Arrange: HTTP is mocked, but no application component is patched.
     register_weather(outside, daily_max)
     if period is not None:
-        responses.add(responses.POST, VOICE_MONKEY_TRIGGER_URL, status=200)
+        responses.add(responses.POST, VOICE_MONKEY_ANNOUNCE_URL, status=200)
     state_path = tmp_path / "notifications.json"
 
     # Act: current_time is injected so this test never depends on the real clock.
@@ -90,11 +89,13 @@ def test_real_rules_reach_expected_webhook_and_state(
         assert len(responses.calls) == 2
         assert json.loads(responses.calls[1].request.body) == {
             "token": "fake-token",
-            "device": (
-                "fake-open-device"
+            "device": "fake-speaker-device",
+            "speech": (
+                "Abra as janelas para ventilar a casa."
                 if expected_action is WindowAction.OPEN_WINDOWS
-                else "fake-close-device"
+                else "Feche as janelas para manter a temperatura confortável."
             ),
+            "language": "pt-BR",
         }
         assert json.loads(state_path.read_text()) == [f"2026-09-13:{period}"]
 
@@ -103,7 +104,7 @@ def test_real_rules_reach_expected_webhook_and_state(
 def test_cool_day_can_notify_once_in_each_period_across_store_instances(tmp_path):
     """A new process/store must suppress repeats without suppressing the evening."""
     register_weather(10.0, 18.0)
-    responses.add(responses.POST, VOICE_MONKEY_TRIGGER_URL, status=200)
+    responses.add(responses.POST, VOICE_MONKEY_ANNOUNCE_URL, status=200)
     state_path = tmp_path / "notifications.json"
 
     results = []

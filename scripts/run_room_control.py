@@ -18,6 +18,10 @@ from smart_home_qa_harness.room_control_application import (
     load_room_control_config,
     run_room_control_cycle,
 )
+from smart_home_qa_harness.voice_operational_notifications import (
+    deliver_humidifier_voice_notification,
+    load_voice_monkey_operational_notifier,
+)
 
 
 def main(environ=None, now_factory=None) -> int:
@@ -30,6 +34,7 @@ def main(environ=None, now_factory=None) -> int:
     current_datetime = now_factory()
     alert_tracker = load_operational_alert_tracker(environ)
     notifier = load_ntfy_notifier(environ)
+    voice_notifier = load_voice_monkey_operational_notifier(environ)
     try:
         config = load_room_control_config(environ)
     except RoomControlApplicationError as error:
@@ -135,8 +140,12 @@ def main(environ=None, now_factory=None) -> int:
             alert_tracker=alert_tracker,
         ), notifier)
 
+    room_display_names = {
+        room.room_id: getattr(room, "display_name", room.room_id)
+        for room in config.home.rooms
+    }
     for item in result.humidifiers:
-        _print_event(build_operational_event(
+        event = build_operational_event(
             timestamp=current_datetime,
             subsystem="humidifier",
             scope_kind="room",
@@ -177,7 +186,13 @@ def main(environ=None, now_factory=None) -> int:
                     False,
                 ),
             },
-        ), notifier)
+        )
+        event = deliver_humidifier_voice_notification(
+            event,
+            voice_notifier,
+            room_display_names,
+        )
+        _print_event(event, notifier)
 
     cycle_failed = _has_error(result)
     _print_event(build_operational_event(

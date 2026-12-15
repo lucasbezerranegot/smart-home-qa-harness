@@ -70,6 +70,8 @@ These requirements describe the current uncommitted branch work observed on 2026
 | `REQ-NTF-007` | Route Alexa alerts by room and respect quiet hours | Notifications | Product idea; [requirement](requirements/REQ-NTF-007-alexa-quiet-hours-room-routing.md) | [#67](https://github.com/lucasbezerranegot/smart-home-qa-harness/issues/67) |
 | `REQ-NTF-008` | Escalate unresolved Alexa alerts to ntfy | Notifications | Product idea; [requirement](requirements/REQ-NTF-008-escalate-alexa-to-ntfy.md) | [#68](https://github.com/lucasbezerranegot/smart-home-qa-harness/issues/68) |
 | `REQ-NTF-009` | Send a daily summary of non-urgent alerts | Notifications | Product idea; [requirement](requirements/REQ-NTF-009-daily-nonurgent-alert-summary.md) | [#69](https://github.com/lucasbezerranegot/smart-home-qa-harness/issues/69) |
+| `REQ-NTF-010` | Apply alert-specific priorities and cooldowns | Notifications | Product idea; [requirement](requirements/REQ-NTF-010-alert-priority-cooldown-policy.md) | [#73](https://github.com/lucasbezerranegot/smart-home-qa-harness/issues/73) |
+| `REQ-NTF-011` | Notify recovery only when resident action remains | Notifications | Product idea; [requirement](requirements/REQ-NTF-011-actionable-recovery-notifications.md) | [#74](https://github.com/lucasbezerranegot/smart-home-qa-harness/issues/74) |
 | `REQ-VNT-008` | Use window sensors as authoritative ventilation state | Ventilation | Future/deferred hardware; [requirement](requirements/REQ-VNT-008-window-sensor-integration.md) | [#70](https://github.com/lucasbezerranegot/smart-home-qa-harness/issues/70) |
 | `REQ-OBS-003` | Provide advanced operational diagnostics | Observability | Incident-driven diagnostics roadmap | [#64](https://github.com/lucasbezerranegot/smart-home-qa-harness/issues/64) |
 | `REQ-UI-001` | Provide a mobile-friendly environmental dashboard | UI | Product requirement | [#38](https://github.com/lucasbezerranegot/smart-home-qa-harness/issues/38) |
@@ -87,6 +89,12 @@ These requirements describe the current uncommitted branch work observed on 2026
 | ID | Requirement | Evidence summary | GitHub Issue |
 |---|---|---|---|
 | `REQ-OBS-004` | Keep the ntfy heartbeat within the shared daily message budget | Ten-minute timer, 20-minute deadline, deterministic heartbeat tests, and documented production diagnosis; [requirement](requirements/REQ-OBS-004-heartbeat-message-budget.md) | [#65](https://github.com/lucasbezerranegot/smart-home-qa-harness/issues/65) |
+
+## In progress on `codex/alexa-notification-policy`
+
+| ID | Requirement | Evidence summary | GitHub Issue |
+|---|---|---|---|
+| `REQ-NTF-006` | Announce actionable humidifier failures through Alexa | Shared Voice Monkey `/announce` adapter, persistent-failure gating, dynamic room wording, redacted failure results, and deterministic tests | [#66](https://github.com/lucasbezerranegot/smart-home-qa-harness/issues/66) |
 
 ## In progress on `codex/30-zone-temperature-profiles`
 

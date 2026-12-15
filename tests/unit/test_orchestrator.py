@@ -17,7 +17,7 @@ from smart_home_qa_harness.weather_client import (
 )
 from smart_home_qa_harness.webhook_notifier import WebhookError
 
-@patch("smart_home_qa_harness.orchestrator.send_window_action")
+@patch("smart_home_qa_harness.orchestrator.send_window_announcement")
 @patch("smart_home_qa_harness.orchestrator.decide_window_action")
 @patch("smart_home_qa_harness.orchestrator.get_current_weather")
 def test_orchestrates_open_windows_action(
@@ -54,8 +54,7 @@ def test_orchestrates_open_windows_action(
         current_date=date(2026, 8, 29),
         reserve_notification=reserve_notification,
         api_token="fake-token",
-        open_device_id="fake-open-device",
-        close_device_id="fake-close-device",
+        speaker_device_id="fake-speaker-device",
     )
 
     # Assert result
@@ -81,8 +80,7 @@ def test_orchestrates_open_windows_action(
     mock_send_action.assert_called_once_with(
         api_token="fake-token",
         action=WindowAction.OPEN_WINDOWS,
-        open_device_id="fake-open-device",
-        close_device_id="fake-close-device",
+        speaker_device_id="fake-speaker-device",
     )
 
     mock_inside_provider.assert_called_once_with()
@@ -92,7 +90,7 @@ def test_orchestrates_open_windows_action(
     )
 
 
-@patch("smart_home_qa_harness.orchestrator.send_window_action")
+@patch("smart_home_qa_harness.orchestrator.send_window_announcement")
 @patch("smart_home_qa_harness.orchestrator.decide_window_action")
 @patch("smart_home_qa_harness.orchestrator.get_current_weather")
 def test_no_action_does_not_send_webhook(
@@ -129,8 +127,7 @@ def test_no_action_does_not_send_webhook(
         current_date=date(2026, 8, 29),
         reserve_notification=reserve_notification,
         api_token="fake-token",
-        open_device_id="fake-open-device",
-        close_device_id="fake-close-device",
+        speaker_device_id="fake-speaker-device",
     )
 
     # Assert result
@@ -146,7 +143,7 @@ def test_no_action_does_not_send_webhook(
 
     reserve_notification.assert_not_called()
 
-@patch("smart_home_qa_harness.orchestrator.send_window_action")
+@patch("smart_home_qa_harness.orchestrator.send_window_announcement")
 @patch("smart_home_qa_harness.orchestrator.decide_window_action")
 @patch("smart_home_qa_harness.orchestrator.get_current_weather")
 def test_weather_failure_does_not_send_webhook(
@@ -173,8 +170,7 @@ def test_weather_failure_does_not_send_webhook(
         current_date=date(2026, 8, 29),
         reserve_notification=reserve_notification,
         api_token="fake-token",
-        open_device_id="fake-open-device",
-        close_device_id="fake-close-device",
+        speaker_device_id="fake-speaker-device",
     )
 
     # Assert the safe result
@@ -191,7 +187,7 @@ def test_weather_failure_does_not_send_webhook(
 
     reserve_notification.assert_not_called()
 
-@patch("smart_home_qa_harness.orchestrator.send_window_action")
+@patch("smart_home_qa_harness.orchestrator.send_window_announcement")
 @patch("smart_home_qa_harness.orchestrator.decide_window_action")
 @patch("smart_home_qa_harness.orchestrator.get_current_weather")
 def test_switchbot_failure_does_not_send_webhook(
@@ -225,8 +221,7 @@ def test_switchbot_failure_does_not_send_webhook(
         current_date=date(2026, 8, 29),
         reserve_notification=reserve_notification,
         api_token="fake-token",
-        open_device_id="fake-open-device",
-        close_device_id="fake-close-device",
+        speaker_device_id="fake-speaker-device",
     )
 
     # Assert the safe result
@@ -247,7 +242,7 @@ def test_switchbot_failure_does_not_send_webhook(
 
     reserve_notification.assert_not_called()
 
-@patch("smart_home_qa_harness.orchestrator.send_window_action")
+@patch("smart_home_qa_harness.orchestrator.send_window_announcement")
 @patch("smart_home_qa_harness.orchestrator.decide_window_action")
 @patch("smart_home_qa_harness.orchestrator.get_current_weather")
 def test_webhook_failure_returns_unsent_result(
@@ -292,8 +287,7 @@ def test_webhook_failure_returns_unsent_result(
         current_date=date(2026, 8, 29),
         reserve_notification=reserve_notification,
         api_token="fake-token",
-        open_device_id="fake-open-device",
-        close_device_id="fake-close-device",
+        speaker_device_id="fake-speaker-device",
     )
 
     # Assert
@@ -306,8 +300,7 @@ def test_webhook_failure_returns_unsent_result(
     mock_send_action.assert_called_once_with(
         api_token="fake-token",
         action=WindowAction.OPEN_WINDOWS,
-        open_device_id="fake-open-device",
-        close_device_id="fake-close-device",
+        speaker_device_id="fake-speaker-device",
     )
 
     reserve_notification.assert_called_once_with(
@@ -353,7 +346,7 @@ def test_build_notification_key(action, current_time, expected_key):
 
     assert result == expected_key
 
-@patch("smart_home_qa_harness.orchestrator.send_window_action")
+@patch("smart_home_qa_harness.orchestrator.send_window_announcement")
 @patch("smart_home_qa_harness.orchestrator.decide_window_action")
 @patch("smart_home_qa_harness.orchestrator.get_current_weather")
 def test_duplicate_period_does_not_send_webhook(
@@ -388,8 +381,7 @@ def test_duplicate_period_does_not_send_webhook(
         current_time=time(20, 0),
         reserve_notification=reserve_notification,
         api_token="fake-token",
-        open_device_id="fake-open-device",
-        close_device_id="fake-close-device",
+        speaker_device_id="fake-speaker-device",
     )
 
     assert result == OrchestrationResult(
@@ -404,7 +396,7 @@ def test_duplicate_period_does_not_send_webhook(
         "2026-08-29:evening"
     )
 
-@patch("smart_home_qa_harness.orchestrator.send_window_action")
+@patch("smart_home_qa_harness.orchestrator.send_window_announcement")
 @patch("smart_home_qa_harness.orchestrator.decide_window_action")
 @patch("smart_home_qa_harness.orchestrator.get_current_weather")
 def test_same_period_sends_webhook_only_once(
@@ -439,8 +431,7 @@ def test_same_period_sends_webhook_only_once(
         "current_time": time(20, 0),
         "reserve_notification": reserve_notification,
         "api_token": "fake-token",
-        "open_device_id": "fake-open-device",
-        "close_device_id": "fake-close-device",
+        "speaker_device_id": "fake-speaker-device",
     }
 
     # Act

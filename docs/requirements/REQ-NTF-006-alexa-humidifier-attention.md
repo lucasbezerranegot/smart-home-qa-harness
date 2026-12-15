@@ -1,6 +1,6 @@
 # REQ-NTF-006 — Announce actionable humidifier failures through Alexa
 
-**Lifecycle status:** Planned
+**Lifecycle status:** In progress on `codex/alexa-notification-policy`
 
 **Publication status:** Published as [GitHub Issue #66](https://github.com/lucasbezerranegot/smart-home-qa-harness/issues/66).
 
@@ -19,21 +19,21 @@ I can inspect it promptly without reading technical notifications.
 
 ## Acceptance criteria
 
-- [ ] Given a humidifier reaches the existing persistent-failure notification
+- [x] Given a humidifier reaches the existing persistent-failure notification
   threshold, when Alexa delivery is enabled, then one Portuguese announcement
   must ask residents to check the humidifier and name the affected room.
-- [ ] Given a transient failure below the operational-alert threshold, then no
+- [x] Given a transient failure below the operational-alert threshold, then no
   Alexa announcement must be made.
-- [ ] Given the same failure remains ongoing, repeated control cycles must not
+- [x] Given the same failure remains ongoing, repeated control cycles must not
   repeat the announcement.
-- [ ] Given a different humidifier fails, it must have an independent
+- [x] Given a different humidifier fails, it must have an independent
   notification identity and may produce its own room-specific announcement.
-- [ ] Given Alexa delivery fails, humidifier control and ntfy operational
+- [x] Given Alexa delivery fails, humidifier control and ntfy operational
   notification delivery must continue independently and the voice-delivery
   failure must be represented by a stable redacted error code.
-- [ ] Given the humidifier recovers, the failure announcement must become
+- [x] Given the humidifier recovers, the failure announcement must become
   eligible again only after a later, newly detected persistent failure.
-- [ ] Automated tests must cover threshold, deduplication, room wording,
+- [x] Automated tests must cover threshold, deduplication, room wording,
   concurrent room failures, delivery failure, and re-arming after recovery.
 
 ## Safety and failure behavior
@@ -50,14 +50,34 @@ Diagnosing the physical cause; changing humidifier retry or control behavior;
 low-water inference before REQ-HUM-003 is satisfied; implementing quiet hours,
 per-room speaker routing, or channel escalation inside this requirement;
 replacing ntfy operational notifications. Those shared notification policies
-are specified by REQ-NTF-007 and REQ-NTF-008.
+are specified by REQ-NTF-007, REQ-NTF-008, REQ-NTF-010, and REQ-NTF-011.
+
+## Proposed Voice Monkey integration
+
+Use the Voice Monkey v3 `/announce` endpoint for resident-facing speech. The
+previous `/trigger` adapter selected one of two fixed routine-trigger device
+IDs and has been replaced for all resident-facing speech. Announcements carry
+validated dynamic `speech`, an explicitly
+routed Speaker ID, and optional language or chime metadata. A shared typed
+announcement adapter should serve humidifier, ventilation, heating, and
+recovery alerts so each subsystem does not build provider payloads directly.
+
+The adapter classifies HTTP 429 throttle and monthly-quota responses separately
+and logs only stable redacted outcomes. Multi-Speaker partial results and
+provider-supplied retry lockout handling remain follow-up resilience work.
+Notification policy must decide whether to speak before calling the adapter;
+Voice Monkey is a delivery provider, not the owner of cooldown, quiet-hours,
+priority, recovery, or escalation state.
 
 ## Traceability
 
-Code: TBD. Tests: TBD. Pull request: TBD.
+Code: `webhook_notifier.py`, `voice_operational_notifications.py`, and
+`run_room_control.py`. Tests: `test_webhook_notifier.py`,
+`test_voice_operational_notifications.py`, and existing operational-alert state
+tests. Pull request: branch `codex/alexa-notification-policy`.
 
 ## Dependencies and related requirements
 
 Depends on REQ-OBS-001, REQ-NTF-001, REQ-NTF-002, REQ-NTF-003, and
-REQ-NTF-005. Related to REQ-HUM-003, REQ-HUM-011, REQ-NTF-007, and
-REQ-NTF-008.
+REQ-NTF-005. Related to REQ-HUM-003, REQ-HUM-011, REQ-NTF-007,
+REQ-NTF-008, REQ-NTF-010, and REQ-NTF-011.
